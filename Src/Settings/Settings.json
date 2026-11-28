@@ -1,4 +1,5 @@
 {
+	"logDebug": false,
 	"botName": "Mario",
 	"Auth": "offline",
 	"botVersion": "26.1",

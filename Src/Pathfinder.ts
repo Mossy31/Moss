@@ -1,19 +1,19 @@
-import { Bot } from "mineflayer";
+import type { Bot } from "mineflayer";
 import { Vec3 } from "vec3";
-import { Utility } from "./Utility.ts";
-import Settings from "./Settings.json" with { type: "json" };
+import Utility from "./Utility.ts";
+import type { Settings } from "./Types.ts";
 
 export class Pathfinder {
+	private Settings: Settings;
 	private Bot: Bot;
-	private airBlocksIDs: number[];
-	private Range: number;
-	constructor(Bot: Bot) {
+	private airBlocksIDs: number[];;
+	constructor(Bot: Bot, Settings: Settings) {
+		this.Settings = Settings;
 		this.Bot = Bot;
 		this.airBlocksIDs = Utility.getBlocksIDs(
 			Settings.airBlocksNames,
 			Bot.version,
 		);
-		this.Range = Settings.pathfindingRange;
 	}
 
 	private isValidPos(Point: Vec3) {
@@ -26,8 +26,9 @@ export class Pathfinder {
 
 	private isInRange(Point: Vec3) {
 		const Position = this.Bot.entity.position.floored();
-		const plusPos = Position.offset(this.Range, this.Range, this.Range);
-		const minusPos = Position.offset(-this.Range, -this.Range, -this.Range);
+		const R = this.Settings.Range
+		const plusPos = Position.offset(R, R, R);
+		const minusPos = Position.offset(-R, -R, -R);
 		return (
 			Point.x <= plusPos.x &&
 			Point.y <= plusPos.y &&
@@ -54,6 +55,7 @@ export class Pathfinder {
 		let Queue: Array<queueItem> = [];
 		let Explored = new Set();
 		Queue.push(new queueItem(botPosition, undefined));
+		Explored.add(Queue[0].toString());
 
 		for (let Item of Queue) {
 			if (Item.Position.equals(Point)) {
@@ -82,14 +84,15 @@ export class Pathfinder {
 	}
 
 	async goTo(Point: Vec3) {
-		const Path = this.getPath(Point);
+		let Path = this.getPath(Point);
 		if (Path === undefined) {
 			Utility.logError("There is no Path");
 			return;
 		}
+		this.Bot.physicsEnabled = false;
 		for (let Position of Path) {
-			this.Bot.entity.position.add(Position);
-			await Utility.Wait(Settings.flyDelay);
+			this.Bot.entity.position = Position.plus(new Vec3(0.5, 0.25, 0.5));
+			await Utility.Wait(this.Settings.flyDelay);
 		}
 	}
 }

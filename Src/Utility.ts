@@ -1,7 +1,7 @@
-import minecraftData, { IndexedData } from "minecraft-data";
+import minecraftData, { type IndexedData } from "minecraft-data";
 import logger from "node-color-log";
 
-export class Utility {
+export default class Utility {
 	static getBlocksIDs(Blocks: string[], Version: string | number) {
 		const Data: IndexedData = minecraftData(Version);
 		let blocksIDs: Array<number> = [];
@@ -11,11 +11,18 @@ export class Utility {
 		return blocksIDs;
 	}
 
-	static logError(Msg: string) {
+	static logError(Msg: any) {
 		logger
 			.color("red")
 			.bold()
 			.log("[Error] " + Msg);
+	}
+
+	static logDebug(Msg: any) {
+		logger
+			.color("yellow")
+			.bold()
+			.log("[Debug] " + Msg);
 	}
 
 	static Wait(Millis: number) {

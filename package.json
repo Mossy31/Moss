@@ -1,12 +1,19 @@
 {
-	"dependencies": {
-		"lru-cache": "^10.4.3",
-		"mineflayer": "^4.39.0",
-		"node-color-log": "^14.0.0",
-		"prismarine-viewer": "^1.33.0",
-		"vec3": "^0.1.10"
-	},
-	"devDependencies": {
-		"typescript": "^5.6.3"
-	}
+  "type": "module",
+  "scripts": {
+    "startM": "node Src/Workers/Moss.ts",
+    "devM": "node --watch Src/Workers/Moss.ts",
+    "Check": "tsc"
+  },
+  "dependencies": {
+    "lru-cache": "^11.5.3",
+    "minecraft-data": "^3.119.0",
+    "mineflayer": "^4.39.0",
+    "node-color-log": "^14.0.0",
+    "prismarine-viewer": "^1.33.0",
+    "vec3": "^0.1.10"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
 }
