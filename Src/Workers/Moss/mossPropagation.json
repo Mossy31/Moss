@@ -1,0 +1,58 @@
+{
+	"Table": [
+		{ "Number": 0, "Coords": [3, 0, 3] },
+		{ "Number": 0.1875, "Coords": [2, 0, 3] },
+		{ "Number": 0.375, "Coords": [1, 0, 3] },
+		{ "Number": 0.375, "Coords": [0, 0, 3] },
+		{ "Number": 0.375, "Coords": [-1, 0, 3] },
+		{ "Number": 0.1875, "Coords": [-2, 0, 3] },
+		{ "Number": 0, "Coords": [-3, 0, 3] },
+
+		{ "Number": 0.1875, "Coords": [3, 0, 2] },
+		{ "Number": 0.625, "Coords": [2, 0, 2] },
+		{ "Number": 0.875, "Coords": [1, 0, 2] },
+		{ "Number": 0.875, "Coords": [0, 0, 2] },
+		{ "Number": 0.875, "Coords": [-1, 0, 2] },
+		{ "Number": 0.625, "Coords": [-2, 0, 2] },
+		{ "Number": 0.1875, "Coords": [-3, 0, 2] },
+
+		{ "Number": 0.375, "Coords": [3, 0, 1] },
+		{ "Number": 0.875, "Coords": [2, 0, 1] },
+		{ "Number": 1, "Coords": [1, 0, 1] },
+		{ "Number": 1, "Coords": [0, 0, 1] },
+		{ "Number": 1, "Coords": [-1, 0, 1] },
+		{ "Number": 0.875, "Coords": [-2, 0, 1] },
+		{ "Number": 0.375, "Coords": [-3, 0, 1] },
+
+		{ "Number": 0.375, "Coords": [3, 0, 0] },
+		{ "Number": 0.875, "Coords": [2, 0, 0] },
+		{ "Number": 1, "Coords": [1, 0, 0] },
+		{ "Number": 1, "Coords": [-1, 0, 0] },
+		{ "Number": 0.875, "Coords": [-2, 0, 0] },
+		{ "Number": 0.375, "Coords": [-3, 0, 0] },
+
+		{ "Number": 0.375, "Coords": [3, 0, -1] },
+		{ "Number": 0.875, "Coords": [2, 0, -1] },
+		{ "Number": 1, "Coords": [1, 0, -1] },
+		{ "Number": 1, "Coords": [0, 0, -1] },
+		{ "Number": 1, "Coords": [-1, 0, -1] },
+		{ "Number": 0.875, "Coords": [-2, 0, -1] },
+		{ "Number": 0.375, "Coords": [-3, 0, -1] },
+
+		{ "Number": 0.1875, "Coords": [3, 0, -2] },
+		{ "Number": 0.625, "Coords": [2, 0, -2] },
+		{ "Number": 0.875, "Coords": [1, 0, -2] },
+		{ "Number": 0.875, "Coords": [0, 0, -2] },
+		{ "Number": 0.875, "Coords": [-1, 0, -2] },
+		{ "Number": 0.625, "Coords": [-2, 0, -2] },
+		{ "Number": 0.1875, "Coords": [-3, 0, -2] },
+
+		{ "Number": 0, "Coords": [3, 0, -3] },
+		{ "Number": 0.1875, "Coords": [2, 0, -3] },
+		{ "Number": 0.375, "Coords": [1, 0, -3] },
+		{ "Number": 0.375, "Coords": [0, 0, -3] },
+		{ "Number": 0.375, "Coords": [-1, 0, -3] },
+		{ "Number": 0.1875, "Coords": [-2, 0, -3] },
+		{ "Number": 0, "Coords": [-3, 0, -3] }
+	]
+}

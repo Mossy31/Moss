@@ -4,9 +4,9 @@ import Utility from "./Utility.ts";
 import type { Settings } from "./Types.ts";
 
 export class Pathfinder {
+	private airBlocksIDs: number[];
 	private Settings: Settings;
 	private Bot: Bot;
-	private airBlocksIDs: number[];;
 	constructor(Bot: Bot, Settings: Settings) {
 		this.Settings = Settings;
 		this.Bot = Bot;
@@ -55,7 +55,7 @@ export class Pathfinder {
 		let Queue: Array<queueItem> = [];
 		let Explored = new Set();
 		Queue.push(new queueItem(botPosition, undefined));
-		Explored.add(Queue[0].toString());
+		Explored.add(botPosition.toString());
 
 		for (let Item of Queue) {
 			if (Item.Position.equals(Point)) {

@@ -2,7 +2,7 @@
 	"logDebug": false,
 	"botName": "Mario",
 	"Auth": "offline",
-	"botVersion": "26.1",
+	"botVersion": "1.21.4",
 	"botServer": "localhost",
 	"botPort": 25565,
 

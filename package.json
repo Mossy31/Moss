@@ -1,11 +1,12 @@
 {
   "type": "module",
   "scripts": {
-    "startM": "node Src/Workers/Moss.ts",
-    "devM": "node --watch Src/Workers/Moss.ts",
+    "startM": "node Src/Index.ts",
+    "devM": "node --watch Src/Index.ts",
     "Check": "tsc"
   },
   "dependencies": {
+    "canvas": "^3.2.3",
     "lru-cache": "^11.5.3",
     "minecraft-data": "^3.119.0",
     "mineflayer": "^4.39.0",
@@ -15,5 +16,8 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "canvas@3.2.3": true
   }
 }

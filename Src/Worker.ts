@@ -7,7 +7,7 @@ export abstract class Worker {
 	protected Settings: Settings;
 	protected Bot: Bot;
 	protected Pf: Pathfinder;
-	public Name: string
+	public Name: string;
 
 	static getAuth(Settings: Settings) {
 		if (Settings.Auth === "offline" || Settings.Auth === "microsoft") {
@@ -20,8 +20,8 @@ export abstract class Worker {
 	}
 
 	constructor(Name: string, Settings: Settings) {
-		this.Name = Name
-		this.Settings = Settings
+		this.Name = Name;
+		this.Settings = Settings;
 		this.Bot = createBot({
 			host: Settings.botServer,
 			port: Settings.botPort,
@@ -30,9 +30,18 @@ export abstract class Worker {
 			auth: Worker.getAuth(Settings),
 		});
 		this.Pf = new Pathfinder(this.Bot, this.Settings);
+		
+		// Just for debugging
+		this.Bot.on("kicked", (Res) => {
+			Utility.logDebug(this.Name + ": " + Res)
+		});
+
+		this.Bot._client.on("error", (Error) => {
+			Utility.logError(this.Name + ": " + Error)
+		});
 	}
 
-	abstract Setup(): number
+	abstract Setup(): Promise<number>;
 
-	abstract Core(): void
+	abstract Core(): Promise<void>;
 }
