@@ -1,15 +1,13 @@
 import type { Bot } from "mineflayer";
 import { Vec3 } from "vec3";
-import Utility from "./Utility.ts";
-import type { Settings } from "./Types.ts";
+import Utility from "../Utility.js";
+import type { Settings } from "../Types.js";
+import Behavior from "./Behavior.js";
 
-export class Pathfinder {
+export class Pathfinder extends Behavior {
 	private airBlocksIDs: number[];
-	private Settings: Settings;
-	private Bot: Bot;
 	constructor(Bot: Bot, Settings: Settings) {
-		this.Settings = Settings;
-		this.Bot = Bot;
+		super(Bot, Settings);
 		this.airBlocksIDs = Utility.getBlocksIDs(
 			Settings.airBlocksNames,
 			Bot.version,
@@ -26,7 +24,7 @@ export class Pathfinder {
 
 	private isInRange(Point: Vec3) {
 		const Position = this.Bot.entity.position.floored();
-		const R = this.Settings.Range
+		const R = this.Settings.pathfindingRange;
 		const plusPos = Position.offset(R, R, R);
 		const minusPos = Position.offset(-R, -R, -R);
 		return (
@@ -50,14 +48,14 @@ export class Pathfinder {
 		];
 
 		// Floored and not clone() + round() perche round lo fa per eccesso e floored() restituisce subito un'istanza
-		let botPosition = this.Bot.entity.position.floored();
+		const botPosition = this.Bot.entity.position.floored();
 
-		let Queue: Array<queueItem> = [];
-		let Explored = new Set();
+		const Queue: Array<queueItem> = [];
+		const Explored = new Set();
 		Queue.push(new queueItem(botPosition, undefined));
 		Explored.add(botPosition.toString());
 
-		for (let Item of Queue) {
+		for (const Item of Queue) {
 			if (Item.Position.equals(Point)) {
 				const Coords = [];
 				let Current = Item;
@@ -69,7 +67,7 @@ export class Pathfinder {
 			}
 
 			for (const Position of Positions) {
-				let nearBlockPos = Item.Position.plus(Position);
+				const nearBlockPos = Item.Position.plus(Position);
 				if (
 					!Explored.has(nearBlockPos.toString()) &&
 					this.isValidPos(nearBlockPos) &&
@@ -84,13 +82,13 @@ export class Pathfinder {
 	}
 
 	async goTo(Point: Vec3) {
-		let Path = this.getPath(Point);
+		const Path = this.getPath(Point);
 		if (Path === undefined) {
 			Utility.logError("There is no Path");
 			return;
 		}
 		this.Bot.physicsEnabled = false;
-		for (let Position of Path) {
+		for (const Position of Path) {
 			this.Bot.entity.position = Position.plus(new Vec3(0.5, 0.25, 0.5));
 			await Utility.Wait(this.Settings.flyDelay);
 		}
@@ -105,8 +103,6 @@ class queueItem {
 		this.Parent = Parent;
 	}
 }
-
-// Mi annoio
 
 /*
                 \||/

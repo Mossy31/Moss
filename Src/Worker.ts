@@ -1,13 +1,12 @@
 import { createBot, type Bot } from "mineflayer";
-import { Pathfinder } from "./Pathfinder.ts";
-import Utility from "./Utility.ts";
-import type { Settings } from "./Types.ts";
+import { Pathfinder } from "./Behaviors/Pathfinder.js";
+import type { Settings } from "./Types.js";
+import Utility from "./Utility.js";
 
 export abstract class Worker {
 	protected Settings: Settings;
 	protected Bot: Bot;
 	protected Pf: Pathfinder;
-	public Name: string;
 
 	static getAuth(Settings: Settings) {
 		if (Settings.Auth === "offline" || Settings.Auth === "microsoft") {
@@ -16,11 +15,11 @@ export abstract class Worker {
 			Utility.logError(
 				'No default Auth config found using default Offline, Quick fix change the Settings.json Auth should be "offline" or "microsoft"',
 			);
+			return "offline";
 		}
 	}
 
-	constructor(Name: string, Settings: Settings) {
-		this.Name = Name;
+	constructor(Settings: Settings) {
 		this.Settings = Settings;
 		this.Bot = createBot({
 			host: Settings.botServer,
@@ -30,18 +29,28 @@ export abstract class Worker {
 			auth: Worker.getAuth(Settings),
 		});
 		this.Pf = new Pathfinder(this.Bot, this.Settings);
-		
+
 		// Just for debugging
+
+		this.Bot.on("end", (Reason) =>  {
+			Utility.logError("[Bot][End] " + this.Bot.username + ": " + Reason)
+		})
+
 		this.Bot.on("kicked", (Res) => {
-			Utility.logDebug(this.Name + ": " + Res)
+			Utility.logError("[Bot][Kicked] " + this.Bot.username + ": " + Res);
 		});
 
+		this.Bot.on("error", (Error) => {
+			Utility.logError("[Bot][Error] " + this.Bot.username + ": " +  Error)
+		})
+
 		this.Bot._client.on("error", (Error) => {
-			Utility.logError(this.Name + ": " + Error)
+			Utility.logError("[Client][Error] " + this.Bot.username + ": " + Error);
 		});
 	}
 
-	abstract Setup(): Promise<number>;
+	// Dove imposti tipo le CallBack o roba del Genere
+	abstract Setup(): Promise<void>;
 
 	abstract Core(): Promise<void>;
 }

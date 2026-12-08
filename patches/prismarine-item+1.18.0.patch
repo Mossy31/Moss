@@ -1,0 +1,15 @@
+diff --git a/node_modules/prismarine-item/index.d.ts b/node_modules/prismarine-item/index.d.ts
+index 839067f..c09391c 100644
+--- a/node_modules/prismarine-item/index.d.ts
++++ b/node_modules/prismarine-item/index.d.ts
+@@ -17,8 +17,8 @@ export class Item {
+   stackSize: number;
+   maxDurability: number;
+   durabilityUsed: number;
+-  get enchants(): { name: string; lvl: number }[];
+-  set enchants(enchantments: { name: string; lvl: number }[]);
++  get enchants(): {enchantments: {id: number, lvl: number}[]};
++  set enchants(enchantments: {enchantments: {id: number, lvl: number}[]});
+   get blocksCanPlaceOn(): [string][];
+   set blocksCanPlaceOn(blockNames: string[]);
+   get blocksCanDestroy(): [string][];

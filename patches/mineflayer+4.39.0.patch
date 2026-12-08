@@ -1,0 +1,13 @@
+diff --git a/node_modules/mineflayer/index.d.ts b/node_modules/mineflayer/index.d.ts
+index f650743..364f3d4 100644
+--- a/node_modules/mineflayer/index.d.ts
++++ b/node_modules/mineflayer/index.d.ts
+@@ -463,6 +463,8 @@ export interface chatPatternOptions {
+ }
+ 
+ export interface GameState {
++  minY: number
++  height: number
+   levelType: LevelType
+   gameMode: GameMode
+   hardcore: boolean

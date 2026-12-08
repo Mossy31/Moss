@@ -1,17 +1,21 @@
 {
-	"logDebug": false,
 	"botName": "Mario",
-	"Auth": "offline",
-	"botVersion": "1.21.4",
+	"botVersion": "26.1",
 	"botServer": "localhost",
 	"botPort": 25565,
+	"Auth": "offline",
+	
+	"viewerPort": 4096,
 
 	"flyDelay": 125,
 
 	"Range": 16,
-    "pathfindingRange": 16,
+	"pathfindingRange": 16,
 	"chunkMinFillPercent": 87.5,
 	"elytraMinDurabilityPercent": 12.5,
+
+	"distanceWeight": 0.15,
+	"propagationWeight": 0.85,
 
 	"airBlocksNames": ["air", "void_air", "cave_air"],
 

@@ -2,9 +2,9 @@ import minecraftData, { type IndexedData } from "minecraft-data";
 import logger from "node-color-log";
 
 export default class Utility {
-	static getBlocksIDs(Blocks: string[], Version: string | number): Array<any> {
+	static getBlocksIDs(Blocks: string[], Version: string | number): number[] {
 		const Data: IndexedData = minecraftData(Version);
-		let blocksIDs: Array<number> = [];
+		const blocksIDs: Array<number> = [];
 		for (const Name of Blocks) {
 			const Block = Data.blocksByName[Name];
 			if (Block != undefined) blocksIDs.push(Block.id);
@@ -18,7 +18,13 @@ export default class Utility {
 	): number | undefined {
 		const Data: IndexedData = minecraftData(Version);
 		const Block = Data.blocksByName[Name];
-		return Block.id;
+		return Block?.id;
+	}
+
+	static getItemID(Name: string, Version: string | number): number | undefined {
+		const Data: IndexedData = minecraftData(Version);
+		const Item = Data.itemsByName[Name];
+		return Item?.id;
 	}
 
 	static logError(Msg: any) {
@@ -39,11 +45,5 @@ export default class Utility {
 		return new Promise((Resolve) => {
 			setTimeout(Resolve, Millis);
 		});
-	}
-
-	static getItemID(Name: string, Version: string | number): number | undefined {
-		const Data: IndexedData = minecraftData(Version);
-		const Item = Data.itemsByName[Name];
-		return Item.id;
 	}
 }
