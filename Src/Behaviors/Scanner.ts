@@ -69,13 +69,15 @@ export class Scanner extends Behavior {
 					this.Bot.entity.position.distanceTo(B.Block.position),
 					1,
 				);
+				const P = this.Settings.propagationWeight;
+				const D = this.Settings.distanceWeight;
 				// Perche deve restituire un numero negativo se A < B e positivo se A > B
-				return B.Times / distB - A.Times / distA;
+				return (B.Times * P) / (distB * D) - (A.Times * P) / (distA * D);
 			});
 		}
 		if (toBonemeal[0] !== undefined) {
-				return toBonemeal[0].Block;
-			}
+			return toBonemeal[0].Block;
+		}
 		return undefined;
 	}
 

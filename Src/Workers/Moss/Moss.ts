@@ -8,8 +8,6 @@ import { mineflayer as Viewer } from "prismarine-viewer";
 import Controls from "../../Behaviors/Controls.js";
 import { Inventory } from "../../Behaviors/Inventory.js";
 import Utility from "../../Utility.js";
-import { resolve } from "node:dns";
-import { utimes } from "node:fs";
 
 export default class Moss extends Worker {
 	private Scanner: Scanner;
@@ -38,19 +36,31 @@ export default class Moss extends Worker {
 	}
 
 	private async Lisa(): Promise<void> {
-		for (let i = 0; i < 16; i++) {
-			Utility.Wait(150)
-			const Target = this.Scanner.Search(this.Bot.entity.position.floored());
+		const Tg = this.Bot.entity.position.floored();
+		let Iterations = 0;
+		let Precedente: Block | undefined = undefined;
+		while (
+			!this.regionCompleted("1") &&
+			Iterations < this.Settings.maxIterationsPerChunk
+		) {
+			await Utility.Wait(250);
+			const Target = this.Scanner.Search(Tg);
 			if (Target !== undefined) {
-				await this.Controls.Fly(true);
-				Utility.Wait(15);
-				await this.Pf.goTo(Target.position.offset(0, 1, 0));
-				Utility.Wait(15);
-				await this.Controls.Fly(false);
-				Utility.Wait(15);
+				Utility.Log(Target.position.toString() !== Precedente?.position.toString(), 'green')
+				if (Target.position.toString() !== Precedente?.position.toString()) {
+					await this.Controls.Fly(true);
+					await Utility.Wait(15);
+					await this.Pf.goTo(Target.position.offset(0, 1, 0));
+					await Utility.Wait(15);
+					await this.Controls.Fly(false);
+				}
+				await Utility.Wait(15);
 				await this.Bonemeal(Target);
 			}
+			Iterations++;
+			Precedente = Target;
 		}
+		//Utility.logDebug(Iterations)
 	}
 
 	private regionCompleted(Id: string): boolean {
@@ -58,7 +68,9 @@ export default class Moss extends Worker {
 	}
 
 	private async Bonemeal(Target: Block): Promise<void> {
+		this.Inventory.selectBonemeal();
 		await this.Bot.lookAt(Target.position);
 		this.Bot.activateBlock(Target);
+		Utility.Wait(150);
 	}
 }

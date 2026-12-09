@@ -20,7 +20,7 @@ export default class Controls extends Behavior {
 			!this.Bot.entity.elytraFlying &&
 			this.Bot.physicsEnabled
 		) {
-			await this.Bot.look(0, 0, true);
+			await this.Bot.look(0, 0);
 			const Elytras = this.Inventory.getElytras();
 			if (Elytras[0] !== undefined) {
 				await this.Bot.equip(Elytras[0], "torso");

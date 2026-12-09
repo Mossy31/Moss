@@ -14,8 +14,12 @@
 	"chunkMinFillPercent": 87.5,
 	"elytraMinDurabilityPercent": 12.5,
 
+	"boneBlocksToCraftPerTime": 8,
+
 	"distanceWeight": 0.15,
 	"propagationWeight": 0.85,
+
+	"maxIterationsPerChunk": 32,
 
 	"airBlocksNames": ["air", "void_air", "cave_air"],
 
