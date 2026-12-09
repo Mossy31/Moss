@@ -10,7 +10,7 @@ export class Pathfinder extends Behavior {
 		super(Bot, Settings);
 		this.airBlocksIDs = Utility.getBlocksIDs(
 			Settings.airBlocksNames,
-			Bot.version,
+			Settings.botVersion,
 		);
 	}
 
@@ -87,7 +87,6 @@ export class Pathfinder extends Behavior {
 			Utility.logError("There is no Path");
 			return;
 		}
-		this.Bot.physicsEnabled = false;
 		for (const Position of Path) {
 			this.Bot.entity.position = Position.plus(new Vec3(0.5, 0.25, 0.5));
 			await Utility.Wait(this.Settings.flyDelay);

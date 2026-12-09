@@ -3,23 +3,17 @@ import type { Settings } from "../Types.js";
 import { Inventory } from "./Inventory.js";
 import Utility from "../Utility.js";
 import Behavior from "./Behavior.js";
-import { waitForDebugger } from "node:inspector";
 
 export default class Controls extends Behavior {
 	private Inventory: Inventory;
-	private _flyState: boolean = false;
 
 	constructor(Bot: Bot, Settings: Settings, Inventory: Inventory) {
 		super(Bot, Settings);
 		this.Inventory = Inventory;
 	}
 
-	async Fly(Value: boolean): Promise<void> {
-		if (
-			Value === true &&
-			!this.Bot.entity.elytraFlying &&
-			this.Bot.physicsEnabled
-		) {
+	async startFly(): Promise<void> {
+		if (!this.Bot.entity.elytraFlying) {
 			await this.Bot.look(0, 0);
 			const Elytras = this.Inventory.getElytras();
 			if (Elytras[0] !== undefined) {
@@ -39,7 +33,11 @@ export default class Controls extends Behavior {
 				jumpBoost: 0,
 			});
 			this.Bot.physicsEnabled = false;
-		} else {
+		}
+	}
+
+	async stopFly() {
+		if (this.Bot.entity.elytraFlying) {
 			this.Bot._client.write("entity_action", {
 				entityId: this.Bot.entity.id,
 				actionId: "start_fall_flying",

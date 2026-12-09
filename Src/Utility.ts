@@ -21,18 +21,34 @@ export default class Utility {
 		return Block?.id;
 	}
 
-	static getItemID(Name: string, Version: string | number): number | undefined{
+	static getItemID(Name: string, Version: string | number): number | undefined {
 		const Data: IndexedData = minecraftData(Version);
 		const Item = Data.itemsByName[Name];
 		return Item?.id;
 	}
 
-	static getRecipie(Output: '') {
-
+	static getEnchantID(
+		Name: string,
+		Version: string | number,
+	): number | undefined {
+		const Data: IndexedData = minecraftData(Version);
+		const Enchant = Data.enchantmentsByName[Name];
+		return Enchant?.id;
 	}
 
-	static Log(Msg: any, Color: "black" | "red" | "green" | "yellow" | "blue" | "magenta" | "cyan" | "white") {
-		logger.color(Color).log(Msg)
+	static Log(
+		Msg: any,
+		Color:
+			| "black"
+			| "red"
+			| "green"
+			| "yellow"
+			| "blue"
+			| "magenta"
+			| "cyan"
+			| "white",
+	) {
+		logger.color(Color).log(Msg);
 	}
 
 	static logError(Msg: any) {

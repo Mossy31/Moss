@@ -25,8 +25,11 @@ export class Scanner extends Behavior {
 			this.Settings.botVersion,
 		);
 
-		const Candidate = Utility.getBlockID("moss_block", this.Bot.version);
-		if (Candidate) {
+		const Candidate = Utility.getBlockID(
+			"moss_block",
+			this.Settings.botVersion,
+		);
+		if (Candidate !== undefined) {
 			this.mossBlockID = Candidate;
 		} else {
 			throw new Error(
@@ -96,6 +99,7 @@ export class Scanner extends Behavior {
 					const Block = this.Bot.blockAt(Current);
 					if (Block != null && this.mossyBlocksIDs.includes(Block.type)) {
 						Yep = true;
+						break;
 					}
 				}
 			} else {
@@ -109,8 +113,8 @@ export class Scanner extends Behavior {
 							this.mossyBlocksIDs.includes(blockUnder.type)
 						) {
 							Yep = true;
+							break;
 						}
-						break;
 					}
 				}
 			}

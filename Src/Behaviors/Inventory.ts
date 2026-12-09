@@ -1,52 +1,62 @@
 import { type Item } from "prismarine-item";
 import Behavior from "./Behavior.js";
 import Utility from "../Utility.js";
-import { type Recipe } from "prismarine-recipe";
 
 export class Inventory extends Behavior {
-	async selectBonemeal(Item: string): Promise<void> {
-		const Inv = this.Bot.inventory.slots;
-		const boneBlocksStacks: Item[] = [];
-		const bonemealStacks: Item[] = [];
-		const bonemealID = Utility.getItemID("bone_meal", this.Bot.version);
-		const Crafting: Recipe | undefined = this.Bot.recipesFor(
-			bonemealID ?? -1,
-			null,
-			null,
-			null,
-		)?.[0];
-		for (let Slot of Inv) {
-			if (Slot !== null) {
-				if (Slot.name === "bone_meal") {
-					bonemealStacks.push(Slot);
-				} else if (Slot.name === "bone_block") {
-					boneBlocksStacks.push(Slot);
+	async smartSelect(): Promise<void> {
+		const Inv = this.Bot.inventory.items();
+		const boneMealID = Utility.getItemID("bone_meal", this.Settings.botVersion);
+		const boneBlockID = Utility.getItemID("bone_block", this.Settings.botVersion);
+		if (boneMealID !== undefined && boneBlockID !== undefined) {
+			if (this.Bot.heldItem?.type === boneMealID) {
+				return;
+			}
+			const Recipie = this.Bot.recipesFor(boneMealID, null, null, null)[0];
+			const boneBlocks: Item[] = [];
+			const boneMeals: Item[] = [];
+			for (const Slot of Inv) {
+				if (Slot !== null) {
+					if (Slot.type === boneMealID) {
+						boneMeals.push(Slot);
+					} else if (Slot.type === boneBlockID) {
+						boneBlocks.push(Slot);
+					}
 				}
 			}
-		}
-		if (bonemealStacks.length > 0) {
-			if (bonemealStacks.length > 1) {
-				bonemealStacks.sort((A, B) => {
-					return A.count - B.count;
-				});
-			}
-			if (bonemealStacks[0] !== undefined) {
-				await this.Bot.equip(bonemealStacks[0], "hand");
-			}
-		} else if (boneBlocksStacks.length > 0) {
-			if (boneBlocksStacks.length > 1) {
-				boneBlocksStacks.sort((A, B) => {
-					return A.count - B.count;
-				});
-			}
-			if (bonemealStacks[0] !== undefined) {
-				if (Crafting !== undefined) {
-					this.Bot.craft(Crafting, this.Settings.boneBlocksToCraftPerTime);
+			if (boneMeals[0] !== undefined) {
+				if (boneMeals.length > 1) {
+					boneMeals.sort((A, B) => {
+						return B.count - A.count;
+					});
 				}
-				await this.selectBonemeal();
+				await this.Bot.equip(boneMeals[0], "hand");
+			} else if (boneBlocks[0] !== undefined) {
+				if (boneBlocks.length > 1) {
+					boneBlocks.sort((A, B) => {
+						return B.count - A.count;
+					});
+				}
+				if (boneBlocks[0].count < this.Settings.craftTimes) {
+					Utility.logError("Not enought bone_blocks");
+					return;
+				} else {
+					if (Recipie !== undefined) {
+						for (let I = 0; I < this.Settings.craftTimes; I++) {
+							await this.Bot.craft(Recipie, undefined);
+							await Utility.Wait(15);
+						}
+						await this.smartSelect();
+					} else {
+						Utility.logError("No valid crafting recipie for Bonemeal");
+						return;
+					}
+				}
+			} else {
+				Utility.logError("No bone_blocks and no bone_meal");
+				return;
 			}
 		} else {
-			Utility.logError("No bonemeal in the Bot inventory");
+			Utility.logError("No id for bone_meal or bone_block :P");
 		}
 	}
 
@@ -69,7 +79,7 @@ export class Inventory extends Behavior {
 					if (
 						Enchants !== undefined &&
 						Enchants.enchantments?.some((Value) => {
-							return Value.id === 23;
+							return Value.id === Utility.getEnchantID('mending', this.Settings.botVersion);
 						})
 					) {
 						//Utility.logDebug("Elytra has Mending");
@@ -89,7 +99,7 @@ export class Inventory extends Behavior {
 	}
 
 	private getItems(Name: string): Item[] {
-		const itemName = Utility.getItemID(Name, this.Bot.version);
+		const itemName = Utility.getItemID(Name, this.Settings.botVersion);
 		const Inv = this.Bot.inventory.slots;
 		const Slots = [];
 		if (Inv !== null) {

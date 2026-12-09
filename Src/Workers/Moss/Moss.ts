@@ -43,24 +43,21 @@ export default class Moss extends Worker {
 			!this.regionCompleted("1") &&
 			Iterations < this.Settings.maxIterationsPerChunk
 		) {
-			await Utility.Wait(250);
+			await Utility.Wait(25);
 			const Target = this.Scanner.Search(Tg);
 			if (Target !== undefined) {
-				Utility.Log(Target.position.toString() !== Precedente?.position.toString(), 'green')
+				// TODO: Usare equals()
 				if (Target.position.toString() !== Precedente?.position.toString()) {
-					await this.Controls.Fly(true);
-					await Utility.Wait(15);
+					await this.Controls.startFly();
+					await Utility.Wait(125);
 					await this.Pf.goTo(Target.position.offset(0, 1, 0));
-					await Utility.Wait(15);
-					await this.Controls.Fly(false);
 				}
-				await Utility.Wait(15);
+				await Utility.Wait(100);
 				await this.Bonemeal(Target);
 			}
 			Iterations++;
 			Precedente = Target;
 		}
-		//Utility.logDebug(Iterations)
 	}
 
 	private regionCompleted(Id: string): boolean {
@@ -68,9 +65,9 @@ export default class Moss extends Worker {
 	}
 
 	private async Bonemeal(Target: Block): Promise<void> {
-		this.Inventory.selectBonemeal();
+		await this.Inventory.smartSelect();
 		await this.Bot.lookAt(Target.position);
-		this.Bot.activateBlock(Target);
-		Utility.Wait(150);
+		await this.Bot.activateBlock(Target);
+		await Utility.Wait(25);
 	}
 }
