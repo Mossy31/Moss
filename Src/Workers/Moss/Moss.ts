@@ -8,11 +8,13 @@ import { mineflayer as Viewer } from "prismarine-viewer";
 import Controls from "../../Behaviors/Controls.js";
 import { Inventory } from "../../Behaviors/Inventory.js";
 import Utility from "../../Utility.js";
+import EventEmitter, { once } from "events";
 
 export default class Moss extends Worker {
 	private Scanner: Scanner;
 	private Inventory: Inventory;
 	private Controls: Controls;
+	private _Running: boolean = false;
 	constructor(Settings: Settings) {
 		super(Settings);
 		this.Scanner = new Scanner(this.Bot, this.Settings);
@@ -21,13 +23,18 @@ export default class Moss extends Worker {
 	}
 
 	async Setup(): Promise<void> {
+		// TODO: In the future i'm gonna make a inde.d.ts for other shit in the Project folder
+		// As unknown as EventEmmiter è brutto da vedere
+		await once(this.Bot as unknown as EventEmitter, "spawn");
 		Viewer(this.Bot, { port: this.Settings.viewerPort, firstPerson: true });
 	}
 
 	async Core(): Promise<void> {
 		this.Bot.on("chat", (Username: string, Msg: string) => {
-			if ((Username === "elonMuschio" && Msg === "Fly") || Msg === "F") {
-				return this.Lisa();
+			if (Username === "elonMuschio" && (Msg === "Test" || Msg === "T")) {
+				if(!this._Running) {
+					return this.Lisa();
+				}
 			}
 			return new Promise((resolve) => {
 				resolve();
@@ -36,6 +43,7 @@ export default class Moss extends Worker {
 	}
 
 	private async Lisa(): Promise<void> {
+		this._Running = true;
 		const Tg = this.Bot.entity.position.floored();
 		let Iterations = 0;
 		let Precedente: Block | undefined = undefined;
@@ -58,6 +66,7 @@ export default class Moss extends Worker {
 			Iterations++;
 			Precedente = Target;
 		}
+		this._Running = false;
 	}
 
 	private regionCompleted(Id: string): boolean {
@@ -65,7 +74,7 @@ export default class Moss extends Worker {
 	}
 
 	private async Bonemeal(Target: Block): Promise<void> {
-		await this.Inventory.smartSelect();
+		await this.Inventory.smartSelect('bone_meal', this.Settings.craftTimes);
 		await this.Bot.lookAt(Target.position);
 		await this.Bot.activateBlock(Target);
 		await Utility.Wait(25);

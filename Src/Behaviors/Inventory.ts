@@ -1,63 +1,78 @@
-import { type Item } from "prismarine-item";
 import Behavior from "./Behavior.js";
 import Utility from "../Utility.js";
+import { type Item } from "prismarine-item";
+import { type RecipeItem } from "prismarine-recipe";
 
 export class Inventory extends Behavior {
-	async smartSelect(): Promise<void> {
-		const Inv = this.Bot.inventory.items();
-		const boneMealID = Utility.getItemID("bone_meal", this.Settings.botVersion);
-		const boneBlockID = Utility.getItemID("bone_block", this.Settings.botVersion);
-		if (boneMealID !== undefined && boneBlockID !== undefined) {
-			if (this.Bot.heldItem?.type === boneMealID) {
-				return;
-			}
-			const Recipie = this.Bot.recipesFor(boneMealID, null, null, null)[0];
-			const boneBlocks: Item[] = [];
-			const boneMeals: Item[] = [];
-			for (const Slot of Inv) {
-				if (Slot !== null) {
-					if (Slot.type === boneMealID) {
-						boneMeals.push(Slot);
-					} else if (Slot.type === boneBlockID) {
-						boneBlocks.push(Slot);
-					}
-				}
-			}
-			if (boneMeals[0] !== undefined) {
-				if (boneMeals.length > 1) {
-					boneMeals.sort((A, B) => {
-						return B.count - A.count;
-					});
-				}
-				await this.Bot.equip(boneMeals[0], "hand");
-			} else if (boneBlocks[0] !== undefined) {
-				if (boneBlocks.length > 1) {
-					boneBlocks.sort((A, B) => {
-						return B.count - A.count;
-					});
-				}
-				if (boneBlocks[0].count < this.Settings.craftTimes) {
-					Utility.logError("Not enought bone_blocks");
-					return;
-				} else {
-					if (Recipie !== undefined) {
-						for (let I = 0; I < this.Settings.craftTimes; I++) {
-							await this.Bot.craft(Recipie, undefined);
-							await Utility.Wait(15);
-						}
-						await this.smartSelect();
-					} else {
-						Utility.logError("No valid crafting recipie for Bonemeal");
-						return;
-					}
-				}
-			} else {
-				Utility.logError("No bone_blocks and no bone_meal");
-				return;
-			}
-		} else {
-			Utility.logError("No id for bone_meal or bone_block :P");
+	async smartSelect(ItemName: string, Count = 1): Promise<void> {
+		const ItemID = Utility.getItemID(ItemName, this.Settings.botVersion);
+
+		if (ItemID === undefined) {
+			Utility.logError("[Inventory.ts] No item ID");
+			return;
 		}
+
+		if (this.Bot.heldItem?.type === ItemID) {
+			return;
+		}
+
+		const Inv = this.Bot.inventory.items();
+		const Candidates = [];
+
+		for (const Slot of Inv) {
+			if (Slot.type === ItemID) {
+				Candidates.push(Slot);
+			}
+		}
+
+		if (Candidates[0] !== undefined) {
+			if (Candidates[1] !== undefined) {
+				Candidates.sort((A, B) => {
+					return B.count - A.count;
+				});
+			}
+			await this.Bot.equip(Candidates[0], "hand");
+			return;
+		}
+
+		const Recipes = this.Bot.recipesFor(ItemID, null, null, null);
+		if (Recipes[0] !== undefined) {
+			for (const Recipe of Recipes) {
+				const Ingredients = Recipe.delta.filter((R: RecipeItem) => {
+					// Controlla che siano negativi
+					return R.count < 0;
+				});
+				if (this.checkFor(Ingredients, Count)) {
+					await this.Bot.craft(Recipe, Count);
+					await this.smartSelect(ItemName, Count);
+					break;
+				}
+			}
+		}
+	}
+
+	// Returns true if all the items are found in the right quantity
+	private checkFor(Ingredients: RecipeItem[], Count: number): boolean {
+		const IngredientIdsArr = [];
+		const IngredientCountsArr = [];
+		for (const Ingredient of Ingredients) {
+			IngredientIdsArr.push(Ingredient.id);
+			IngredientCountsArr.push(Math.abs(Ingredient.count) * Count);
+		}
+		const Inv = this.Bot.inventory.items();
+		for (const Slot of Inv) {
+			for (const [I, Id] of IngredientIdsArr.entries()) {
+				if (Slot.type === Id) {
+					if (IngredientCountsArr[I] !== undefined) {
+						IngredientCountsArr[I] -= Count;
+						break;
+					}
+				}
+			}
+		}
+		return !IngredientCountsArr.some((Value: number) => {
+			return Value > 0;
+		});
 	}
 
 	getElytras(): Item[] {
@@ -79,7 +94,10 @@ export class Inventory extends Behavior {
 					if (
 						Enchants !== undefined &&
 						Enchants.enchantments?.some((Value) => {
-							return Value.id === Utility.getEnchantID('mending', this.Settings.botVersion);
+							return (
+								Value.id ===
+								Utility.getEnchantID("mending", this.Settings.botVersion)
+							);
 						})
 					) {
 						//Utility.logDebug("Elytra has Mending");
