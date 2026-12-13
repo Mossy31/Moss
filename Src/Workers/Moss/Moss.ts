@@ -9,17 +9,20 @@ import Controls from "../../Behaviors/Controls.js";
 import { Inventory } from "../../Behaviors/Inventory.js";
 import Utility from "../../Utility.js";
 import EventEmitter, { once } from "events";
+import RegionAnalyzer from "../../Behaviors/RegionAnayzer.js";
 
 export default class Moss extends Worker {
 	private Scanner: Scanner;
 	private Inventory: Inventory;
 	private Controls: Controls;
+	private RegionAnalyzer: RegionAnalyzer;
 	private _Running: boolean = false;
 	constructor(Settings: Settings) {
 		super(Settings);
 		this.Scanner = new Scanner(this.Bot, this.Settings);
 		this.Inventory = new Inventory(this.Bot, this.Settings);
 		this.Controls = new Controls(this.Bot, this.Settings, this.Inventory);
+		this.RegionAnalyzer = new RegionAnalyzer(this.Bot, this.Settings);
 	}
 
 	async Setup(): Promise<void> {
@@ -32,7 +35,7 @@ export default class Moss extends Worker {
 	async Core(): Promise<void> {
 		this.Bot.on("chat", (Username: string, Msg: string) => {
 			if (Username === "elonMuschio" && (Msg === "Test" || Msg === "T")) {
-				if(!this._Running) {
+				if (!this._Running) {
 					return this.Lisa();
 				}
 			}
@@ -42,41 +45,51 @@ export default class Moss extends Worker {
 		});
 	}
 
-	private async Lisa(): Promise<void> {
-		this._Running = true;
-		const Tg = this.Bot.entity.position.floored();
-		let Iterations = 0;
-		let Precedente: Block | undefined = undefined;
-		while (
-			!this.regionCompleted("1") &&
-			Iterations < this.Settings.maxIterationsPerChunk
-		) {
-			await Utility.Wait(25);
-			const Target = this.Scanner.Search(Tg);
-			if (Target !== undefined) {
-				// TODO: Usare equals()
-				if (Target.position.toString() !== Precedente?.position.toString()) {
-					await this.Controls.startFly();
-					await Utility.Wait(125);
-					await this.Pf.goTo(Target.position.offset(0, 1, 0));
-				}
-				await Utility.Wait(100);
-				await this.Bonemeal(Target);
-			}
-			Iterations++;
-			Precedente = Target;
-		}
-		this._Running = false;
-	}
+	// Ricerca di regioni con aria sopra e sotto terreno trasformalbile in muschio con aria sopra
+	// Stima del centro della regione
+	// Va alla regione partendo dall'alto
+	// Esegue l'algoritmo di default finche la Regione non supera la densita di muschio minima o il numero massimo di iterazioni
+	// Prosegue per ogni regione
 
-	private regionCompleted(Id: string): boolean {
-		return false;
+	private async Lisa(): Promise<void> {
+		try {
+			this._Running = true;
+			const Lc = this.Bot.entity.position.floored();
+			const Regions = this.RegionAnalyzer.getRegions(Lc);
+			for (const Reg of Regions) {
+				let Iterations = 0;
+				let Precedente: Block | undefined = undefined;
+				while (
+					!this.RegionAnalyzer.enoughtMoss(Lc, Reg) &&
+					Iterations < this.Settings.maxIterationsPerChunk
+				) {
+					await Utility.Wait(25);
+					const Target = this.Scanner.Search(Lc, Reg);
+					if (Target !== undefined) {
+						// TODO: Usare equals()
+						if (
+							Target.position.toString() !== Precedente?.position.toString()
+						) {
+							await this.Controls.startFly();
+							await Utility.Wait(25);
+							await this.Pf.goTo(Target.position.offset(0, 1, 0));
+						}
+						await Utility.Wait(25);
+						await this.Controls.stopFly();
+						await this.Bonemeal(Target);
+					}
+					Iterations++;
+					Precedente = Target;
+				}
+			}
+		} finally {
+			this._Running = false;
+		}
 	}
 
 	private async Bonemeal(Target: Block): Promise<void> {
-		await this.Inventory.smartSelect('bone_meal', this.Settings.craftTimes);
+		await this.Inventory.smartSelect("bone_meal", this.Settings.craftTimes);
 		await this.Bot.lookAt(Target.position);
 		await this.Bot.activateBlock(Target);
-		await Utility.Wait(25);
 	}
 }

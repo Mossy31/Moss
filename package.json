@@ -2,7 +2,7 @@
   "type": "module",
   "scripts": {
     "Start": "tsc; node Compiled/Index.js",
-    "Dev": "tsc; tsc --watch --preserveWatchOutput & node --watch Compiled/Index.js",
+    "Dev": "tsc; tsc --watch --preserveWatchOutput & node --inspect --watch Compiled/Index.js",
     "Check": "tsc",
     "postinstall": "patch-package"
   },

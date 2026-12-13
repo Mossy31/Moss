@@ -40,14 +40,13 @@ export class Scanner extends Behavior {
 		this.Range = this.Settings.Range;
 	}
 
-	Search(Location: Vec3): Block | undefined {
+	Search(Location: Vec3, Region: number[]): Block | undefined {
 		const worldBottom: number = this.Bot.game.minY;
 		const worldTop: number = worldBottom + this.Bot.game.height;
-
 		const toBonemeal = [];
 
 		for (let X = Location.x; X < Location.x + this.Range; X++) {
-			for (let Y = worldBottom; Y < worldTop; Y++) {
+			for (let Y = Region[0] ?? worldBottom; Y < (Region[1] ?? worldTop); Y++) {
 				for (let Z = Location.z; Z < Location.z + this.Range; Z++) {
 					const Block = this.Bot.blockAt(new Vec3(X, Y, Z));
 					if (Block != null && Block.type == this.mossBlockID) {
