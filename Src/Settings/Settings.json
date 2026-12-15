@@ -1,10 +1,10 @@
 {
 	"botName": "Mario",
 	"botVersion": "26.1",
-	"botServer": "localhost",
+	"botServer": "bots.6b6t.org",
 	"botPort": 25565,
 	"Auth": "offline",
-	
+
 	"viewerPort": 4096,
 
 	"flyDelay": 100,
@@ -13,6 +13,9 @@
 	"pathfindingRange": 16,
 	"chunkMinFillPercent": 87.5,
 	"elytraMinDurabilityPercent": 12.5,
+
+	"airMinDensity": 87.5,
+	"mossyMinDensity": 32,
 
 	"craftTimes": 2,
 

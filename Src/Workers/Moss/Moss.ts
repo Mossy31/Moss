@@ -54,17 +54,18 @@ export default class Moss extends Worker {
 	private async Lisa(): Promise<void> {
 		try {
 			this._Running = true;
-			const Lc = this.Bot.entity.position.floored();
-			const Regions = this.RegionAnalyzer.getRegions(Lc);
-			for (const Reg of Regions) {
+			// In the future will be the one the server Sends
+			const Location = this.Bot.entity.position.floored();
+			const Regions = this.RegionAnalyzer.getRegions(Location);
+			for (const Region of Regions) {
 				let Iterations = 0;
 				let Precedente: Block | undefined = undefined;
 				while (
-					!this.RegionAnalyzer.enoughtMoss(Lc, Reg) &&
+					!this.RegionAnalyzer.enoughtMoss(Location, Region) &&
 					Iterations < this.Settings.maxIterationsPerChunk
 				) {
 					await Utility.Wait(25);
-					const Target = this.Scanner.Search(Lc, Reg);
+					const Target = this.Scanner.Search(Location, Region);
 					if (Target !== undefined) {
 						// TODO: Usare equals()
 						if (
