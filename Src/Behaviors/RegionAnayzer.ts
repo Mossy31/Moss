@@ -30,10 +30,10 @@ export default class RegionAnalyzer extends Behavior {
 			this.Settings.botVersion,
 		);
 	}
+
 	// Calcola la densita d'aria e la densita di blocchi che possono essere resi Muschiosi per ogni Layer
 	// Location deve essere l'origine del Chunk
-
-	public getRegions(Location: Vec3): { air: GroupInfo; mossy: GroupInfo }[] {
+	public getRegions(Location: Vec3): void {
 		const Chunk = this.Bot.world.getColumnAt(Location);
 		const Layers: Array<{ y: number; type: layerTypes }> = [];
 		for (
@@ -45,7 +45,7 @@ export default class RegionAnalyzer extends Behavior {
 			let mossyDensity = 0;
 			for (let X = 0; X < 16; X++) {
 				for (let Z = 0; Z < 16; Z++) {
-					const Id = Chunk.getBlockStateId(new Vec3(X, Y, Z));
+					const Id = Chunk.getBlock(new Vec3(X, Y, Z)).type;
 					if (this.airBlocksIDs.includes(Id)) {
 						airDensity++;
 					} else if (this.mossyBlocksIDs.includes(Id)) {
@@ -64,51 +64,12 @@ export default class RegionAnalyzer extends Behavior {
 			}
 		}
 
-		let groupLastLayer: LayerInfo | undefined = undefined;
-		let groupTypeStreak: number = 0;
-		let groupTypeStartY: number = 0;
+		const groups: { type: layerTypes; start: number; end: number }[] = [];
 
-		const layerGroups: GroupInfo[] = [];
-		for (const Layer of Layers) {
-			if (groupLastLayer !== undefined && groupLastLayer.type === Layer.type) {
-				groupTypeStreak++;
-			} else {
-				if (groupLastLayer !== undefined) {
-					layerGroups.push({
-						range: [groupTypeStartY, groupLastLayer.y],
-						type: groupLastLayer.type,
-					});
-				}
-				groupTypeStreak = 1;
-				groupTypeStartY = Layer.y;
-				groupLastLayer = Layer;
-			}
+		for (const { y, type } of Layers) {
+			const last = groups.at(-1);
+			if (last?.type === type) last.end = y;
+			else groups.push({ type, start: y, end: y });
 		}
-
-		let regionLastGroup: GroupInfo | undefined = undefined;
-		let _mossyGroup;
-		let _airGroup;
-
-		const Regions = [];
-		for (const Group of layerGroups) {
-			if (Group !== undefined) {
-				if (Group.type === layerTypes.MOSSY) {
-					_mossyGroup = true;
-					_airGroup = false;
-				} else if (Group.type === layerTypes.AIR) {
-					if (_mossyGroup && regionLastGroup !== undefined) {
-						Regions.push({ air: Group, mossy: regionLastGroup });
-					}
-					_mossyGroup = false;
-					_airGroup = true;
-				} else {
-					_mossyGroup = false;
-					_airGroup = false;
-				}
-			}
-			regionLastGroup = Group;
-		}
-
-		return Regions;
 	}
 }
