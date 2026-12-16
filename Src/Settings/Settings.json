@@ -17,8 +17,8 @@
 	"airMinDensity": 87.5,
 	"mossyMinDensity": 32,
 
-	"mossyLayers": 4,
-	"airLayers": 4,
+	"mossyLayers": 2,
+	"airLayers": 3,
 
 	"craftTimes": 2,
 

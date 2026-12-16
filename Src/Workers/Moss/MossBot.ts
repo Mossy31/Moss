@@ -8,6 +8,7 @@ import type { Block } from "prismarine-block";
 import EventEmitter, { once } from "events";
 import { BaseBot } from "../../BaseBot.js";
 import { wait } from "../../time.js";
+import { logDebug } from "../../log.js";
 
 export default class MossBot extends BaseBot {
 	private scanner: BonemealTargetScanner;
@@ -59,6 +60,7 @@ export default class MossBot extends BaseBot {
 			// In the future it will be the one the server sends
 			const location = this.bot.entity.position.floored();
 			const regions = this.regionAnalyzer.findMossRegions(location);
+			console.dir(regions)
 			for (const region of regions) {
 				let iterations = 0;
 				let precedente: Block | undefined;
@@ -68,7 +70,7 @@ export default class MossBot extends BaseBot {
 					if (target !== undefined) {
 						if (
 							precedente === undefined ||
-							target.position.equals(precedente.position)
+							!target.position.equals(precedente.position)
 						) {
 							await this.flightControls.startFly();
 							await wait(250);
@@ -77,6 +79,8 @@ export default class MossBot extends BaseBot {
 						await wait(250);
 						await this.flightControls.stopFly();
 						await this.bonemeal(target);
+					} else {
+						logDebug("No moss Found")
 					}
 					iterations++;
 					precedente = target;

@@ -51,10 +51,10 @@ export default class RegionAnalyzer extends Behavior {
 			}
 			airDensity /= 16 * 16;
 			mossyDensity /= 16 * 16;
-			if (airDensity >= this.settings.airMinDensity / 100) {
-				layers.push({ y: y, type: LayerType.Air });
-			} else if (mossyDensity >= this.settings.mossyMinDensity / 100) {
+			if (mossyDensity >= this.settings.mossyMinDensity / 100) {
 				layers.push({ y: y, type: LayerType.Mossy });
+			} else if (airDensity >= this.settings.airMinDensity / 100) {
+				layers.push({ y: y, type: LayerType.Air });
 			} else {
 				layers.push({ y: y, type: LayerType.None });
 			}
@@ -75,14 +75,11 @@ export default class RegionAnalyzer extends Behavior {
 			const last = groups.at(i - 1);
 			if (
 				last?.type === LayerType.Mossy &&
-				last.end - last.start + 1 >= this.settings.mossyLayers
+				last.end - last.start + 1 >= this.settings.mossyLayers &&
+				group.type === LayerType.Air &&
+				group.end - group.start + 1 >= this.settings.airLayers
 			) {
-				if (
-					group.type === LayerType.Air &&
-					group.end - group.start + 1 >= this.settings.airLayers
-				) {
-					regions.push([last?.start, group.end]);
-				}
+				regions.push([last?.start, group.end]);
 			}
 		}
 
