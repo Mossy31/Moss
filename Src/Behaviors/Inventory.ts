@@ -1,50 +1,51 @@
-import Behavior from "./Behavior.js";
-import Utility from "../Utility.js";
-import { type Item } from "prismarine-item";
+import { getEnchantId, getItemId } from "../registry.js";
 import { type RecipeItem } from "prismarine-recipe";
+import { logDebug, logError } from "../log.js";
+import { type Item } from "prismarine-item";
+import Behavior from "./Behavior.js";
 
 export class Inventory extends Behavior {
-	async smartSelect(ItemName: string, Count = 1): Promise<void> {
-		const ItemID = Utility.getItemID(ItemName, this.Settings.botVersion);
+	async equipOrCraft(itemName: string, count = 1): Promise<void> {
+		const itemId = getItemId(itemName, this.settings.botVersion);
 
-		if (ItemID === undefined) {
-			Utility.logError("[Inventory.ts] No item ID");
+		if (itemId === undefined) {
+			logError("[Inventory.ts] No item ID");
 			return;
 		}
 
-		if (this.Bot.heldItem?.type === ItemID) {
+		if (this.bot.heldItem?.type === itemId) {
 			return;
 		}
 
-		const Inv = this.Bot.inventory.items();
-		const Candidates = [];
+		const inv = this.bot.inventory.items();
+		const candidates = [];
 
-		for (const Slot of Inv) {
-			if (Slot.type === ItemID) {
-				Candidates.push(Slot);
+		for (const slot of inv) {
+			if (slot.type === itemId) {
+				candidates.push(slot);
 			}
 		}
 
-		if (Candidates[0] !== undefined) {
-			if (Candidates[1] !== undefined) {
-				Candidates.sort((A, B) => {
-					return B.count - A.count;
+		if (candidates[0] !== undefined) {
+			if (candidates[1] !== undefined) {
+				candidates.sort((a, b) => {
+					return b.count - a.count;
 				});
 			}
-			await this.Bot.equip(Candidates[0], "hand");
+			await this.bot.equip(candidates[0], "hand");
 			return;
 		}
 
-		const Recipes = this.Bot.recipesFor(ItemID, null, null, null);
-		if (Recipes[0] !== undefined) {
-			for (const Recipe of Recipes) {
-				const Ingredients = Recipe.delta.filter((R: RecipeItem) => {
+		const recipes = this.bot.recipesFor(itemId, null, null, null);
+		if (recipes[0] !== undefined) {
+			for (const recipe of recipes) {
+				const ingredients = recipe.delta.filter((r: RecipeItem) => {
 					// Controlla che siano negativi
-					return R.count < 0;
+					return r.count < 0;
 				});
-				if (this.checkFor(Ingredients, Count)) {
-					await this.Bot.craft(Recipe, Count);
-					await this.smartSelect(ItemName, Count);
+				if (this.hasIngredients(ingredients, count)) {
+					await this.bot.craft(recipe, count);
+					await this.equipOrCraft(itemName, count);
 					break;
 				}
 			}
@@ -52,81 +53,80 @@ export class Inventory extends Behavior {
 	}
 
 	// Returns true if all the items are found in the right quantity
-	private checkFor(Ingredients: RecipeItem[], Count: number): boolean {
-		const IngredientIdsArr = [];
-		const IngredientCountsArr = [];
-		for (const Ingredient of Ingredients) {
-			IngredientIdsArr.push(Ingredient.id);
-			IngredientCountsArr.push(Math.abs(Ingredient.count) * Count);
+	private hasIngredients(ingredients: RecipeItem[], count: number): boolean {
+		const ingredientIds = [];
+		const ingredientCounts = [];
+		for (const ingredient of ingredients) {
+			ingredientIds.push(ingredient.id);
+			ingredientCounts.push(Math.abs(ingredient.count) * count);
 		}
-		const Inv = this.Bot.inventory.items();
-		for (const Slot of Inv) {
-			for (const [I, Id] of IngredientIdsArr.entries()) {
-				if (Slot.type === Id) {
-					if (IngredientCountsArr[I] !== undefined) {
-						IngredientCountsArr[I] -= Count;
+		const inv = this.bot.inventory.items();
+		for (const slot of inv) {
+			for (const [i, id] of ingredientIds.entries()) {
+				if (slot.type === id) {
+					if (ingredientCounts[i] !== undefined) {
+						ingredientCounts[i] -= count;
 						break;
 					}
 				}
 			}
 		}
-		return !IngredientCountsArr.some((Value: number) => {
-			return Value > 0;
+		return !ingredientCounts.some((value: number) => {
+			return value > 0;
 		});
 	}
 
-	getElytras(): Item[] {
-		const Elytras = this.getItems("elytra");
+	getUsableElytras(): Item[] {
+		const elytras = this.getItems("elytra");
 		const workingElytras: Item[] = [];
-		if (Elytras.length > 0) {
-			Elytras.sort((A, B) => {
-				return A.durabilityUsed - B.durabilityUsed;
+		if (elytras.length > 0) {
+			elytras.sort((a, b) => {
+				return a.durabilityUsed - b.durabilityUsed;
 			});
-			for (const Elytra of Elytras) {
+			for (const elytra of elytras) {
 				const minDurability =
-					Elytra.maxDurability *
-					(this.Settings.elytraMinDurabilityPercent / 100);
-				const Durability = Elytra.maxDurability - Elytra.durabilityUsed;
-				if (Durability <= minDurability) {
-					const Enchants = Elytra.enchants;
-					//23 Mendign ID
-					//Some controlla se c'è almeno un elemento che rispetta la condizione
+					elytra.maxDurability *
+					(this.settings.elytraMinDurabilityPercent / 100);
+				const durability = elytra.maxDurability - elytra.durabilityUsed;
+				if (durability <= minDurability) {
+					const enchants = elytra.enchants;
+					// 23 è l'ID di Mending
+					// some() controlla se c'è almeno un elemento che rispetta la condizione
 					if (
-						Enchants !== undefined &&
-						Enchants.enchantments?.some((Value) => {
+						enchants !== undefined &&
+						enchants.enchantments?.some((value) => {
 							return (
-								Value.id ===
-								Utility.getEnchantID("mending", this.Settings.botVersion)
+								value.id === getEnchantId("mending", this.settings.botVersion)
 							);
 						})
 					) {
-						//Utility.logDebug("Elytra has Mending");
-						workingElytras.push(Elytra);
+						//logDebug("Elytra has Mending");
+						workingElytras.push(elytra);
 					} else {
-						Utility.logError("Broken elytra does not have Mending");
+						logError("Broken elytra does not have Mending");
 					}
 				} else {
-					//Utility.logDebug("Elytra is Fine");
-					workingElytras.push(Elytra);
+					//logDebug("Elytra is Fine");
+					workingElytras.push(elytra);
 				}
 			}
 		} else {
-			Utility.logError("No elytra in the Inv");
+			logError("No elytra in the Inv");
 		}
 		return workingElytras;
 	}
 
-	private getItems(Name: string): Item[] {
-		const itemName = Utility.getItemID(Name, this.Settings.botVersion);
-		const Inv = this.Bot.inventory.slots;
-		const Slots = [];
-		if (Inv !== null) {
-			for (const Slot of Inv) {
-				if (Slot !== null && Slot.type === itemName) {
-					Slots.push(Slot);
+	private getItems(name: string): Item[] {
+		const itemName = getItemId(name, this.settings.botVersion);
+		const inv = this.bot.inventory.slots;
+		const slots = [];
+		if (inv !== null) {
+			for (const slot of inv) {
+				if (slot !== null && slot.type === itemName) {
+					slots.push(slot);
 				}
 			}
 		}
-		return Slots;
+		return slots;
 	}
 }

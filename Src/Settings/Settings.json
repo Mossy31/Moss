@@ -3,13 +3,13 @@
 	"botVersion": "26.1",
 	"botServer": "localhost",
 	"botPort": 25565,
-	"Auth": "offline",
+	"auth": "offline",
 
 	"viewerPort": 4096,
 
 	"flyDelay": 100,
 
-	"Range": 16,
+	"range": 16,
 	"pathfindingRange": 16,
 	"chunkMinFillPercent": 87.5,
 	"elytraMinDurabilityPercent": 12.5,
@@ -17,7 +17,7 @@
 	"airMinDensity": 87.5,
 	"mossyMinDensity": 32,
 
-	"mossLayers": 4,
+	"mossyLayers": 4,
 	"airLayers": 4,
 
 	"craftTimes": 2,

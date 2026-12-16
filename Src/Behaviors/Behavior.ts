@@ -1,11 +1,11 @@
-import type { Bot } from "mineflayer";
 import type { Settings } from "../Types.js";
+import type { Bot } from "mineflayer";
 
 export default class Behavior {
-	protected Bot: Bot;
-	protected Settings: Settings;
-	constructor(Bot: Bot, Settings: Settings) {
-		this.Bot = Bot;
-		this.Settings = Settings;
+	protected bot: Bot;
+	protected settings: Settings;
+	constructor(bot: Bot, settings: Settings) {
+		this.bot = bot;
+		this.settings = settings;
 	}
 }

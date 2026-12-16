@@ -1,7 +1,7 @@
-import Moss from "./Workers/Moss/Moss.js";
-import Settings from "./Settings/Settings.json" with {type: 'json'};
+import settings from "./Settings/Settings.json" with { type: "json" };
+import MossBot from "./Workers/Moss/MossBot.js";
 
-const Mario = new Moss(Settings)
+const mario = new MossBot(settings);
 
-await Mario.Setup()
-await Mario.Core()
+await mario.setup();
+await mario.start();

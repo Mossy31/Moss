@@ -1,26 +1,26 @@
 {
-  "type": "module",
-  "scripts": {
-    "Start": "tsc; node Compiled/Index.js",
-    "Dev": "tsc; tsc --watch --preserveWatchOutput & node --inspect --watch Compiled/Index.js",
-    "Check": "tsc",
-    "postinstall": "patch-package"
-  },
-  "dependencies": {
-    "canvas": "^3.2.3",
-    "minecraft-data": "^3.119.0",
-    "mineflayer": "^4.39.0",
-    "node-color-log": "^14.0.0",
-    "patch-package": "^8.0.1",
-    "prismarine-viewer": "^1.33.0",
-    "vec3": "^0.1.10"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
-  },
-  "allowScripts": {
-    "canvas@3.2.3": true,
-    "patch-package": true
-  }
+	"type": "module",
+	"scripts": {
+		"Start": "tsc; node Compiled/Index.js",
+		"Dev": "tsc; tsc --watch --preserveWatchOutput & node --inspect --watch Compiled/Index.js",
+		"Check": "tsc",
+		"postinstall": "patch-package"
+	},
+	"dependencies": {
+		"canvas": "^3.2.3",
+		"minecraft-data": "^3.119.0",
+		"mineflayer": "^4.39.0",
+		"node-color-log": "^14.0.0",
+		"patch-package": "^8.0.1",
+		"prismarine-viewer": "^1.33.0",
+		"vec3": "^0.1.10"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"typescript": "^7.0.2"
+	},
+	"allowScripts": {
+		"canvas@3.2.3": true,
+		"patch-package": true
+	}
 }

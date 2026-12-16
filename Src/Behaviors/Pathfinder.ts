@@ -1,44 +1,46 @@
-import type { Bot } from "mineflayer";
-import { Vec3 } from "vec3";
-import Utility from "../Utility.js";
+import { getBlockIds } from "../registry.js";
 import type { Settings } from "../Types.js";
+import type { Bot } from "mineflayer";
 import Behavior from "./Behavior.js";
+import { logError } from "../log.js";
+import { wait } from "../time.js";
+import { Vec3 } from "vec3";
 
 export class Pathfinder extends Behavior {
-	private airBlocksIDs: number[];
-	constructor(Bot: Bot, Settings: Settings) {
-		super(Bot, Settings);
-		this.airBlocksIDs = Utility.getBlocksIDs(
-			Settings.airBlocksNames,
-			Settings.botVersion,
+	private airBlockIds: number[];
+	constructor(bot: Bot, settings: Settings) {
+		super(bot, settings);
+		this.airBlockIds = getBlockIds(
+			settings.airBlocksNames,
+			settings.botVersion,
 		);
 	}
 
-	private isValidPos(Point: Vec3) {
-		const Block = this.Bot.blockAt(Point);
-		if (Block != null) {
-			return this.airBlocksIDs.includes(Block.type);
+	private isValidPos(point: Vec3) {
+		const block = this.bot.blockAt(point);
+		if (block != null) {
+			return this.airBlockIds.includes(block.type);
 		}
 		return false;
 	}
 
-	private isInRange(Point: Vec3) {
-		const Position = this.Bot.entity.position.floored();
-		const R = this.Settings.pathfindingRange;
-		const plusPos = Position.offset(R, R, R);
-		const minusPos = Position.offset(-R, -R, -R);
+	private isInRange(point: Vec3) {
+		const position = this.bot.entity.position.floored();
+		const r = this.settings.pathfindingRange;
+		const plusPos = position.offset(r, r, r);
+		const minusPos = position.offset(-r, -r, -r);
 		return (
-			Point.x <= plusPos.x &&
-			Point.y <= plusPos.y &&
-			Point.z <= plusPos.z &&
-			Point.x >= minusPos.x &&
-			Point.y >= minusPos.y &&
-			Point.z >= minusPos.z
+			point.x <= plusPos.x &&
+			point.y <= plusPos.y &&
+			point.z <= plusPos.z &&
+			point.x >= minusPos.x &&
+			point.y >= minusPos.y &&
+			point.z >= minusPos.z
 		);
 	}
 
-	private getPath(Point: Vec3) {
-		const Positions = [
+	private getPath(point: Vec3) {
+		const positions = [
 			new Vec3(1, 0, 0),
 			new Vec3(-1, 0, 0),
 			new Vec3(0, 1, 0),
@@ -47,59 +49,59 @@ export class Pathfinder extends Behavior {
 			new Vec3(0, 0, -1),
 		];
 
-		// Floored and not clone() + round() perche round lo fa per eccesso e floored() restituisce subito un'istanza
-		const botPosition = this.Bot.entity.position.floored();
+		// floored() e non clone() + round(), perché round() può arrotondare per eccesso e floored() restituisce subito una nuova istanza
+		const botPosition = this.bot.entity.position.floored();
 
-		const Queue: Array<queueItem> = [];
-		const Explored = new Set();
-		Queue.push(new queueItem(botPosition, undefined));
-		Explored.add(botPosition.toString());
+		const queue: Array<QueueItem> = [];
+		const explored = new Set();
+		queue.push(new QueueItem(botPosition, undefined));
+		explored.add(botPosition.toString());
 
-		for (const Item of Queue) {
-			if (Item.Position.equals(Point)) {
-				const Coords = [];
-				let Current = Item;
-				while (Current.Parent != undefined) {
-					Coords.push(Current.Position);
-					Current = Current.Parent;
+		for (const item of queue) {
+			if (item.position.equals(point)) {
+				const coords = [];
+				let current = item;
+				while (current.parent != undefined) {
+					coords.push(current.position);
+					current = current.parent;
 				}
-				return Coords.reverse();
+				return coords.reverse();
 			}
 
-			for (const Position of Positions) {
-				const nearBlockPos = Item.Position.plus(Position);
+			for (const position of positions) {
+				const nearBlockPos = item.position.plus(position);
 				if (
-					!Explored.has(nearBlockPos.toString()) &&
+					!explored.has(nearBlockPos.toString()) &&
 					this.isValidPos(nearBlockPos) &&
 					this.isInRange(nearBlockPos)
 				) {
-					Explored.add(nearBlockPos.toString());
-					Queue.push(new queueItem(nearBlockPos, Item));
+					explored.add(nearBlockPos.toString());
+					queue.push(new QueueItem(nearBlockPos, item));
 				}
 			}
 		}
 		return undefined;
 	}
 
-	async goTo(Point: Vec3) {
-		const Path = this.getPath(Point);
-		if (Path === undefined) {
-			Utility.logError("There is no Path");
+	async goTo(point: Vec3) {
+		const path = this.getPath(point);
+		if (path === undefined) {
+			logError("There is no Path");
 			return;
 		}
-		for (const Position of Path) {
-			this.Bot.entity.position = Position.plus(new Vec3(0.5, 0.25, 0.5));
-			await Utility.Wait(this.Settings.flyDelay);
+		for (const position of path) {
+			this.bot.entity.position = position.plus(new Vec3(0.5, 0.25, 0.5));
+			await wait(this.settings.flyDelay);
 		}
 	}
 }
 
-class queueItem {
-	Position;
-	Parent;
-	constructor(Position: Vec3, Parent: queueItem | undefined) {
-		this.Position = Position;
-		this.Parent = Parent;
+class QueueItem {
+	position;
+	parent;
+	constructor(position: Vec3, parent: QueueItem | undefined) {
+		this.position = position;
+		this.parent = parent;
 	}
 }
 
