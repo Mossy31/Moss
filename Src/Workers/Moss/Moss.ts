@@ -59,23 +59,20 @@ export default class Moss extends Worker {
 			const Regions = this.RegionAnalyzer.getRegions(Location);
 			for (const Region of Regions) {
 				let Iterations = 0;
-				let Precedente: Block | undefined = undefined;
-				while (
-					!this.RegionAnalyzer.enoughtMoss(Location, Region) &&
-					Iterations < this.Settings.maxIterationsPerChunk
-				) {
+				let Precedente: Block | undefined;
+				while (Iterations < this.Settings.maxIterationsPerChunk) {
 					await Utility.Wait(25);
 					const Target = this.Scanner.Search(Location, Region);
 					if (Target !== undefined) {
-						// TODO: Usare equals()
 						if (
-							Target.position.toString() !== Precedente?.position.toString()
+							Precedente === undefined ||
+							Target.position.equals(Precedente.position)
 						) {
 							await this.Controls.startFly();
-							await Utility.Wait(25);
+							await Utility.Wait(250);
 							await this.Pf.goTo(Target.position.offset(0, 1, 0));
 						}
-						await Utility.Wait(25);
+						await Utility.Wait(250);
 						await this.Controls.stopFly();
 						await this.Bonemeal(Target);
 					}

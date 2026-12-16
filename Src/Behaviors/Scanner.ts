@@ -40,7 +40,10 @@ export class Scanner extends Behavior {
 		this.Range = this.Settings.Range;
 	}
 
-	Search(Location: Vec3, Region: number[]): Block | undefined {
+	Search(
+		Location: Vec3,
+		Region: (number | undefined)[] = [undefined, undefined],
+	): Block | undefined {
 		const worldBottom: number = this.Bot.game.minY;
 		const worldTop: number = worldBottom + this.Bot.game.height;
 		const toBonemeal = [];

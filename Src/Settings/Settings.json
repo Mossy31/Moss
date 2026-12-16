@@ -1,7 +1,7 @@
 {
 	"botName": "Mario",
 	"botVersion": "26.1",
-	"botServer": "bots.6b6t.org",
+	"botServer": "localhost",
 	"botPort": 25565,
 	"Auth": "offline",
 
@@ -16,6 +16,9 @@
 
 	"airMinDensity": 87.5,
 	"mossyMinDensity": 32,
+
+	"mossLayers": 4,
+	"airLayers": 4,
 
 	"craftTimes": 2,
 
